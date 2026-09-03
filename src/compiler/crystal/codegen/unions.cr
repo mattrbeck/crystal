@@ -76,7 +76,7 @@ module Crystal
       struct_type = llvm_type(union_type)
       store type_id(value, value_type), union_type_id(struct_type, union_pointer)
       union_value_ptr = union_value(struct_type, union_pointer)
-      store value, union_value_ptr
+      store_lhs value, value_type, union_value_ptr
 
       if union_type.has_inner_pointers?
         value_size = @llvm_typer.size_of(llvm_type(value_type))
@@ -157,9 +157,7 @@ module Crystal
       # Then it might happen that from_type and to_type have the same alignment.
       # In this case, the two pointers are interchangeable, so we can simply:
       if align_of(to_type) == align_of(from_type)
-        # - load the value, we get A | B
-        # - store the A | B from the value pointer into the target pointer
-        store load(llvm_type(from_type), from_pointer), to_pointer
+        store_lhs from_pointer, from_type, to_pointer
       else
         # Otherwise, the type ID and the value must be stored separately
         store_union_in_union to_type, to_pointer, from_type, from_pointer
